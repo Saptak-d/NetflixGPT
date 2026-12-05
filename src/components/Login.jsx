@@ -1,17 +1,21 @@
-import React, { useRef, useState } from 'react'
+import  { useRef, useState } from 'react'
 import Header from './Header'
 import { checkValidData } from '../utils/validate';
 import {auth} from "../utils/firebase.js"
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-
+import { createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { addUser } from '../utils/userSlice.js';
 
 
 const Login = () => {
   const[isSignInForm ,setIsSignInForm] = useState(true);
-
   const [errorMsg,setErrorMsg] = useState(null);
+  const navigate = useNavigate()
+  const    name  = useRef(null);
   const    email = useRef(null);
   const password = useRef(null);
+  const dispatch = useDispatch()
 
 const handleBtnClick = ()=>{
   //validate the form data
@@ -22,31 +26,67 @@ const handleBtnClick = ()=>{
    if(validateMessage ) return ;
    if(!isSignInForm){
     //sing up
-
     createUserWithEmailAndPassword(
+          //sing up
       auth,email.current?.value,
       password.current.value
     )
   .then((userCredential) => {
     const user = userCredential.user;
+    console.log("auth value -------",auth)
+    // Call this fn to update the 
+    updateProfile(user, {
+  displayName: name?.current?.value,
+   photoURL: "https://avatars.githubusercontent.com/u/161841612?v=4"
+   }).then(() => {
+  // Profile updated!
+   const {uid , email,displayName ,photoURL} = auth.currentUser;
+      dispatch(addUser({
+        uid: uid ,
+        email : email , 
+        displayName : displayName ,
+        photoURL : photoURL 
+      }
+      //update the store
+    )
+  )
+   navigate("/Browse")
+        
+  
+}).catch((error) => {
+  // An error occurred
+ setErrorMsg(error.message)
+});
+
     // ...
   })
   .catch((error) => {
     const errorCode = error.code;
     const errorMessage = error.message;
+
     setErrorMsg(errorMessage)
     // ..
   });
-
    }
    else{
     // sign In
+    const validateMessage = checkValidData(email?.current?.value , password.current.value);
+     setErrorMsg(validateMessage)
+     if(validateMessage ) return ;
+      signInWithEmailAndPassword(auth,email?.current?.value , password.current.value)
+  .then((userCredential) => {
+    // Signed in 
+    const user = userCredential.user;
+    navigate("/Browse")
+    // ...
+  })
+  .catch((error) => {
+    const errorCode = error.code;
+    const errorMessage = error.message;
+    setErrorMsg(errorMessage);
+  });
     
    }
-
-   //sign in  / sign up
-
-    
 
 }
 
@@ -63,7 +103,7 @@ const handleBtnClick = ()=>{
     </div>
     <form onSubmit={(e)=> e.preventDefault()} className=' w-3/12 absolute p-12 bg-black/78  my-36 mx-auto right-0 left-0 text-white rounded-lg '>
         <h1 className='font-bold text-3xl py-4'> { isSignInForm ? "Sign In" : "Sign Up" }</h1>
-        {!isSignInForm &&  <input type="text" placeholder='Name' className='p-2 my-4 bg-gray-600 w-full'/>}
+        {!isSignInForm &&  <input ref={name} type="text" placeholder='Name' className='p-2 my-4 bg-gray-600 w-full'/>}
          <input ref={email}  type="text" placeholder='Email Address' className='p-2 my-4 bg-gray-600 w-full'/>
         <input ref={password} type="password" placeholder='Password' className='p-2 my-4 bg-gray-600  w-full'/>
 
