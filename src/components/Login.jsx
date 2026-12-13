@@ -11,7 +11,6 @@ import { addUser } from '../utils/userSlice.js';
 const Login = () => {
   const[isSignInForm ,setIsSignInForm] = useState(true);
   const [errorMsg,setErrorMsg] = useState(null);
-  const navigate = useNavigate()
   const    name  = useRef(null);
   const    email = useRef(null);
   const password = useRef(null);
@@ -50,14 +49,14 @@ const handleBtnClick = ()=>{
       //update the store
     )
   )
-   navigate("/Browse")
+
         
   
 }).catch((error) => {
   // An error occurred
  setErrorMsg(error.message)
 });
-
+ 
     // ...
   })
   .catch((error) => {
@@ -77,7 +76,7 @@ const handleBtnClick = ()=>{
   .then((userCredential) => {
     // Signed in 
     const user = userCredential.user;
-    navigate("/Browse")
+
     // ...
   })
   .catch((error) => {
